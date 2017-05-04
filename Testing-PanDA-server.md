@@ -4,10 +4,11 @@ source /etc/sysconfig/panda_server
 cd /usr/lib/python2.6/site-packages/pandaserver/test
 ```
 
-### Submit an Evgen job. Returns PanDA ID.
+### Submit an Evgen job. There are more examples to submit jobs.
 ```
 python testEvgen17.py <Site> <Cloud>
 ```
+Should have returned a PanDA ID.
 
 ### Get the status (e.g. defined, assigned, activated, sent, running, holding...) of a job
 ```

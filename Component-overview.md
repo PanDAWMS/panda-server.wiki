@@ -1,0 +1,2 @@
+![Component overview](https://docs.google.com/drawings/d/1xxPKfH-1baGtCeDbiYtY1xqWFyUCVXxy1-AajGJCImM/pub?w=960&amp;h=720)
+[Drawing source (requires permission)](https://docs.google.com/drawings/d/1xxPKfH-1baGtCeDbiYtY1xqWFyUCVXxy1-AajGJCImM/edit)

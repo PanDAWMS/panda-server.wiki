@@ -5,7 +5,7 @@ from config import panda_config
 from brokerage.SiteMapper import SiteMapper
 
 # initialize the task buffer
-taskBuffer.init(panda_config.dbhost,panda_config.dbpasswd,nDBConnection=1)
+taskBuffer.init(panda_config.dbhost, panda_config.dbpasswd, nDBConnection=1)
 # generate a site mapper object and interact with it
 site_mapper = SiteMapper(taskBuffer)
 site_mapper.getSite('BNL_PROD').ddm_output

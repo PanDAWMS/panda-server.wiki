@@ -1,4 +1,4 @@
-* Usage of the task buffer and site mapper
+### Usage of the task buffer and site mapper
 ```
 from taskbuffer.TaskBuffer import taskBuffer
 from config import panda_config

@@ -1,3 +1,6 @@
+### Setup the environment first
+source /etc/sysconfig/panda_server
+
 ### Usage of the task buffer and site mapper
 ```
 from taskbuffer.TaskBuffer import taskBuffer

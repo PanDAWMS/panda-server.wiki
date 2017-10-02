@@ -10,7 +10,7 @@ from config import panda_config
         
 proxyS = DBProxy()
 proxyS.connect(panda_config.dbhost,panda_config.dbpasswd,panda_config.dbuser,panda_config.dbname)
-print proxyS.getDddmEndpoints()
+print proxyS.getDdmEndpoints()
 ```
 
 ### Usage of the task buffer and site mapper

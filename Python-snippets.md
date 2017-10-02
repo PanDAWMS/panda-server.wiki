@@ -3,6 +3,16 @@
 source /etc/sysconfig/panda_server
 ```
 
+### Usage of OraDBProxy, when function is not defined in task buffer
+```
+from taskbuffer.OraDBProxy import DBProxy
+from config import panda_config
+        
+proxyS = DBProxy()
+proxyS.connect(panda_config.dbhost,panda_config.dbpasswd,panda_config.dbuser,panda_config.dbname)
+print proxyS.getDddmEndpoints()
+```
+
 ### Usage of the task buffer and site mapper
 ```
 from taskbuffer.TaskBuffer import taskBuffer

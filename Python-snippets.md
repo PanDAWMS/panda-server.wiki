@@ -23,7 +23,7 @@ from brokerage.SiteMapper import SiteMapper
 taskBuffer.init(panda_config.dbhost, panda_config.dbpasswd, nDBConnection=1)
 # generate a site mapper object and interact with it
 site_mapper = SiteMapper(taskBuffer)
-site_mapper.getSite('BNL_PROD').ddm_output
+site_mapper.getSite('BNL_PROD_UCORE').ddm_output
 ```
 
 ### Load a job and the files from the DB

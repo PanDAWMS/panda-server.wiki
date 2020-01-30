@@ -47,4 +47,5 @@ Bring in optional pip dependency `atlasprod` to install oracle and rucio client:
 * Test the cron jobs manually
 * Start panda server and squid
 * Open the ports 25080 (http), 25085 (squid), 25443 (https) (CSOps/CERN Firewall)
-* Add to LB (CSOps)
+* Add to squid config as new peer (CSOps)
+* Add to LB of pandaserver.cern.ch (CSOps)

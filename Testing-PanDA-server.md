@@ -1,7 +1,7 @@
 ### Connect to your testbed and set up the environment
 ```
 source /etc/sysconfig/panda_server
-cd /usr/lib/python2.6/site-packages/pandaserver/test
+cd /data/atlpan/test/
 ```
 
 ### Submit an Evgen job. 

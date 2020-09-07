@@ -1,0 +1,136 @@
+
+# Introduction
+
+Meant to run daemons in replace of crontab on PanDA server
+
+---
+
+# Configurations
+
+### Configuration File
+
+The configurations of PanDA daemon should be written under `[daemon]` section in `/etc/panda/panda_server.cfg`
+
+### Example
+
+The configurations may look like this:
+
+```
+
+[daemon]
+# whether to run daemons for PanDA
+enable = True
+
+# user and group name to run daemons
+uname = atlpan
+gname = zp
+
+# package path of script modules to run in daemon
+package = pandaserver.daemons.scripts
+
+# number of worker processes to run daemons
+n_proc = 4
+
+# configuration in json about daemons
+# of the form {"daemon_name": {"module": <module_name>, "period": <period>, ...}, ...}
+config = {
+    "dummy_test": {
+        "enable": true, "period": 120},
+    "add": {
+        "enable": true, "period": 240},
+    "evpPD2P": {
+        "enable": true, "period": 600},
+    "copyArchive": {
+        "enable": true, "period": 2400, "sync": true},
+    "datasetManager": {
+        "enable": true, "period": 2400, "sync": true},
+    "proxyCache": {
+        "module": "panda_activeusers_query", "enable": true, "period": 600},
+    "pilot_streaming": {
+        "module": "pilotStreaming", "enable": true, "period": 300},
+    "configurator": {
+        "enable": true, "module": "configurator", "period": 200, "sync": true},
+    "network_configurator": {
+        "enable": true, "module": "configurator", "arguments": ["--network"], "period": 400, "sync": true},
+    "schedconfig_json": {
+        "enable": true, "module": "configurator", "arguments": ["--json_dump"], "period": 200, "sync": true}
+  }
+```
+
+### Descriptions of Parameters
+
+* `enable`: Whether to enable PanDA daemon. When False, one will fail to start PanDA daemon service . Default is False
+* `uname` and `gname`: The user name and group name to run daemon processes with. Default is "nobody" for both
+* `package`: The path of python package which contains the daemon scripts. Mandatory, while the existing scripts are put under "pandaserver.daemons.scripts" in PanDA code
+* `n_proc`: Number of worker processes to run daemons. Default is 1
+* `config`: Configurations about the daemons in JSON format. Mandatory. More details below
+
+
+### Descriptions of `config`
+
+Written as an object in JSON format.
+
+Each element in the main object defines a daemon, as a key-value pair in form of `"<daemon_name>": {...(daemon config)...}` , where
+* `"<daemon_name>"`: The name of the daemon. Can be an arbitrary string
+* daemon config: A json object to set attributes of the daemon. Possible attributes are:
+  * `"enable"`: Whether to run this daemon. Useful when one wants to temporary disable the daemon without removing its configuration. Default 
+  * `"period"`: The time period in second in which the daemon runs. This attribute is mandatory. (Note that if the run duration of a daemon script is longer than its period configured, PanDA daemon will not start to run the same script until the existing one finishes. In this case, the actual period in real world is longer than the period configured)
+  * `"sync"`: Whether to synchronize among all PanDA servers. If true, only one PanDA server at a time can run this daemon (implemented with process lock in DB), and the period of the daemon is considered among all PanDA servers (it counts when any one PanDA server runs the script). Default is false
+  * `"module"`: The module name (under the package defined in `package` above) of the script to run in this daemon. If omitted, its value will be the same as the `"<daemon_name>"` by default
+  * `"arguments"`: An json array of additional arguments of the script. For example, if the daemon should run the script as this command: `run-me.py dump -n 100` , then in configuration in can be: `"module": "run-me", "arguments": ["dump", "-n", 100]` . Default is empty array
+
+
+
+# Service Control
+
+One can control PanDA daemon with `panda_daemon` service script:
+
+```
+/opt/panda/etc/rc.d/init.d/panda_daemon start
+/opt/panda/etc/rc.d/init.d/panda_daemon stop
+```
+which will start/stop PanDA daemon.
+
+Or equivalently, one can control PanDA daemon with `panda_server` init.d script, with special argument:
+
+```
+/opt/panda/etc/rc.d/init.d/panda_server start-daemon
+/opt/panda/etc/rc.d/init.d/panda_server stop-daemon
+```
+which will also start/stop PanDA daemon.
+
+
+Note that, about `panda_server` init.d script, the `start` and `stop` argument:
+```
+/opt/panda/etc/rc.d/init.d/panda_server start
+/opt/panda/etc/rc.d/init.d/panda_server stop
+```
+will start/stop **both** PanDA httpd web service **and** PanDA daemon.
+
+
+
+***
+
+
+## Comparison with Crontab
+
+### Advantages
+
+- No need to maintain extra crontab config file
+- On each node, the same daemon script are running in serial; i.e. only one process for each daemon. 
+Especially helpful when the script runs longer than the period configured: No new process will spawn until the existing one finishes.
+(Unlike cron which blindly launch processes, and then one will need to fine-tune the period or let the script itself kill old processes to avoid processes from accumulating)
+- Have option to synchronize certain daemon among all PanDA nodes (with "sync": true); i.e. only one node can run the daemon at a time.
+Useful for long-duration scripts that can be run on any node (e.g. copyArchive)
+- Control system usage better with limited total processes (n_proc) to run daemons.
+Reduce the overhead to launch processes and to make DB connection in every run
+
+### Disvantages
+
+- Cannot modify daemon config and make it take effect on the fly (It requires service restart)
+- The scripts need to be rewritten so than they can:
+   * both be run as executable and be imported when running as daemon
+   * reuse DB connection and/or something else when running as daemon
+
+---
+

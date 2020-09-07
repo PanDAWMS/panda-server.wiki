@@ -132,5 +132,68 @@ Reduce the overhead to launch processes and to make DB connection in every run
    * both be run as executable and be imported when running as daemon
    * reuse DB connection and/or something else when running as daemon
 
+### Translation from Crontab to Daemon Configuration
+
+#### The script needs to run on every panda server independently
+
+One can set them to have `"sync": false` (or just omit `sync`), and its period to be the same as the cron period.
+
+E.g. add.py
+
+```
+0-59/4 * * * * atlpan /opt/panda/usr/bin/panda_server-add > /dev/null 2>&1
+```
+It runs every 4 minutes = 240 seconds. Thus, its daemon config can be
+
+```
+"add": {"period": 240}
+```
+
+#### The script can run (and had better run) on one panda server at a time
+
+One can set them to have `"sync": true`
+
+The period in daemon configuration should be set as the period in which ANY PanDA server run the script.
+
+E.g. copyArchive.py
+
+```
+5 1-19/6 * * * atlpan /opt/panda/usr/bin/panda_server-copyArchive > /dev/null 2>&1
+```
+Note that we set different time offsets in crontab on different PanDA servers to stagger the run of copyArchive by PanDA servers.
+
+Here, the script runs every 6 hours = 21600 seconds in crontab, on each PanDA server.
+
+Say we have 9 PanDA servers; then on average, the script run in the period of 21600 / 9 = 2400 seconds
+
+Thus, its daemon config can be
+
+```
+"copyArchive": {"period": 2400, "sync": true}
+```
+
+
+#### Exception
+
+If the script needs to be run pretty frequently, and does not matter to run by multiple panda servers at a time, then one may not need the `sync`
+
+
+E.g. pilotStreaming.py
+
+```
+0-59/5 * * * * atlpan /opt/panda/usr/bin/panda_server-pilot_streaming > /dev/null 2>&1
+```
+
+Here, the script runs every 5 minutes = 300 seconds in crontab, on each PanDA server.
+
+Say we have 9 PanDA servers; then on average, the script run in the period of 300 / 9 = 33 seconds, which is rather short. It is kinda overkill to have an unnecessary process lock in DB for a time less than one minute.
+
+Hence we can just the script to run on every panda server independently. Thus, its daemon config can be
+
+```
+"pilot_streaming": {"module": "pilotStreaming", "period": 300}
+```
+
+
 ---
 

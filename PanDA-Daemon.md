@@ -3,6 +3,8 @@
 
 Meant to run daemons in replace of crontab on PanDA server
 
+New after v0.0.25
+
 ---
 
 # Configurations
@@ -30,6 +32,9 @@ package = pandaserver.daemons.scripts
 
 # number of worker processes to run daemons
 n_proc = 4
+
+# when exceeding lifetime, worker process will be respawned
+proc_lifetime = 14400
 
 # configuration in json about daemons
 # of the form {"daemon_name": {"module": <module_name>, "period": <period>, ...}, ...}
@@ -63,6 +68,7 @@ config = {
 * `uname` and `gname`: The user name and group name to run daemon processes with. Default is "nobody" for both
 * `package`: The path of python package which contains the daemon scripts. Mandatory, while the existing scripts are put under "pandaserver.daemons.scripts" in PanDA code
 * `n_proc`: Number of worker processes to run daemons. Default is 1
+* `proc_lifetime`: Lifetime of worker processes in seconds to run daemons. When a worker process is found expired, it will terminate and PanDA Daemon will spawn a new worker. Meant to neutralize memory leak or corruptions by daemon scripts. Default is 28800 seconds, i.e. 6 hours
 * `config`: Configurations about the daemons in JSON format. Mandatory. More details below
 
 
@@ -108,6 +114,18 @@ Note that, about `panda_server` init.d script, the `start` and `stop` argument:
 will start/stop **both** PanDA httpd web service **and** PanDA daemon.
 
 
+# Logs
+
+Daemon Master process:
+```
+/var/log/panda/panda_daemon_stdout.log
+/var/log/panda/panda_daemon_stderr.log
+```
+
+Daemon Worker processes:
+```
+/var/log/panda/panda-daemons.log
+```
 
 ***
 

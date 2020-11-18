@@ -5,6 +5,8 @@ Meant to run daemons in replace of crontab on PanDA server
 
 New after v0.0.25
 
+Updated in v0.0.26
+
 ---
 
 # Configurations
@@ -41,7 +43,9 @@ proc_lifetime = 14400
 config = {
     "dummy_test": {
         "enable": true, "period": 120},
-    "add": {
+    "add_main": {
+        "enable": true, "period": 240, "loop": true},
+    "add_sub": {
         "enable": true, "period": 240},
     "evpPD2P": {
         "enable": true, "period": 600},
@@ -80,8 +84,9 @@ Each element in the main object defines a daemon, as a key-value pair in form of
 * `"<daemon_name>"`: The name of the daemon. Can be an arbitrary string
 * daemon config: A json object to set attributes of the daemon. Possible attributes are:
   * `"enable"`: Whether to run this daemon. Useful when one wants to temporary disable the daemon without removing its configuration. Default 
-  * `"period"`: The time period in second in which the daemon runs. This attribute is mandatory. (Note that if the run duration of a daemon script is longer than its period configured, PanDA daemon will not start to run the same script until the existing one finishes. In this case, the actual period in real world is longer than the period configured)
+  * `"period"`: The time period in second in which the daemon runs. This attribute is mandatory. (Note that if the run duration of a daemon script is longer than its period configured, PanDA daemon will not start to run the same script until the existing one finishes. In this case, the actual period in real world is longer than the period configured, and warning message is thrown out)
   * `"sync"`: Whether to synchronize among all PanDA servers. If true, only one PanDA server at a time can run this daemon (implemented with process lock in DB), and the period of the daemon is considered among all PanDA servers (it counts when any one PanDA server runs the script). Default is false
+  * `"loop"`: Loop mode, whether to loop the daemon script. If true, the daemon script will be run in a loop. The loop will keep going if daemon script returns True and will exit if the daemon script returns False. This is useful for the scripts that needs to be run constantly (e.g. add_main, message-consumer like stuff). Note that in loop mode, the loop of script is allowed to run longer than the daemon period configured, and there will be no warning message if the script runs longer than the period. Default is false
   * `"module"`: The module name (under the package defined in `package` above) of the script to run in this daemon. If omitted, its value will be the same as the `"<daemon_name>"` by default
   * `"arguments"`: An json array of additional arguments of the script. For example, if the daemon should run the script as this command: `run-me.py dump -n 100` , then in configuration in can be: `"module": "run-me", "arguments": ["dump", "-n", 100]` . Default is empty array
 

@@ -1,4 +1,14 @@
-## 9 Nov 2021: creation of METRICS table
+## 22 Nov 2021: creation of SECRETS table
+```
+CREATE TABLE "ATLAS_PANDA"."SECRETS"
+   ( "OWNER" VARCHAR2(60) NOT NULL ENABLE,
+     "UPDATED_AT" TIMESTAMP (6) NOT NULL ENABLE,
+     "DATA" CLOB,
+     PRIMARY KEY ("OWNER")
+  );
+```
+
+## 9 Nov 2021: creation of METRICS table and adding new columns to HARVESTER_WORKERS
 ```
 ALTER TABLE ATLAS_PANDA.HARVESTER_WORKERS ADD (pilotStartTime DATE,
                                                pilotEndTime DATE,

@@ -24,7 +24,8 @@ CREATE TABLE "ATLAS_PANDA"."SECRETS"
 ```
 ALTER TABLE ATLAS_PANDA.HARVESTER_WORKERS ADD (pilotStartTime DATE,
                                                pilotEndTime DATE,
-                                               pilotStatus VARCHAR2(80 BYTE));
+                                               pilotStatus VARCHAR2(80 BYTE),
+                                               pilotStatusSyncTime DATE);
 
 CREATE TABLE "DOMA_PANDA"."METRICS"
   (

@@ -1,3 +1,32 @@
+## 24 May 2022: add TASK_ATTEMPTS table and schedule clean up job to keep only last years data
+```
+CREATE TABLE "ATLAS_PANDA"."TASK_ATTEMPTS"
+  (
+    jeditaskid NUMBER(11),
+    attemptnr NUMBER(6),
+    starttime DATE,
+    endtime DATE,
+    startstatus VARCHAR2(32),
+    endstatus VARCHAR2(32),
+    CONSTRAINT TASK_ATTEMPTS_PK PRIMARY KEY (jeditaskid, attemptnr)
+  )
+  PARTITION BY RANGE (starttime) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) 
+    (PARTITION "DATA_BEFORE_20220524" VALUES LESS THAN (TIMESTAMP '2022-05-24 00:00:00') )
+  ;
+
+BEGIN
+dbms_scheduler.create_job(
+	job_name => 'SL_WINDOW_TASK_ATTEMPTS_1YEAR',
+	job_type => 'PLSQL_BLOCK',
+	job_action => 'BEGIN ATLAS_PANDA.PANDA_TABLE_SL_WINDOW(''TASK_ATTEMPTS'',''STARTTIME'', 365); END; ',
+	start_date => SYSTIMESTAMP,
+	repeat_interval => 'FREQ=WEEKLY; BYDAY=TUE; BYHOUR=11; BYMINUTE=0; BYSECOND=0;',
+	auto_drop => FALSE,
+	enabled => TRUE,
+	comments =>  'Sustains 365 days of data sliding window on the TASK_ATTEMPTS table! The table is partitioned daily using the automatic INTERVAL approach');
+END;
+```
+
 ## 26 Nov 2021: add floating point precision to MEMORY_LEAK_X2 columns
 ```
 ALTER TABLE ATLAS_PANDAARCH.JOBSARCHIVED modify memory_leak_x2 NUMBER(14,3);

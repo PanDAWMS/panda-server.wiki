@@ -1,3 +1,9 @@
+## 15 Jun 2022: add validation for schedconfig json
+```
+ALTER TABLE ATLAS_PANDA.schedconfig_json
+ADD CONSTRAINT schedconfig_data_validation check (data is JSON);
+```
+
 ## 24 May 2022: add TASK_ATTEMPTS table and schedule clean up job to keep only last years data
 ```
 CREATE TABLE "ATLAS_PANDA"."TASK_ATTEMPTS"

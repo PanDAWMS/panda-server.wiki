@@ -1,3 +1,13 @@
+## 20 Jul 2022: add JEDI_DATASETS.NFILESMISSNG
+```
+ALTER SESSION SET DDL_LOCK_TIMEOUT=600;
+
+ALTER TABLE ATLAS_PANDA.JEDI_DATASETS ADD NFILESMISSNG NUMBER(10);
+COMMENT ON COLUMN "ATLAS_PANDA"."JEDI_DATASETS"."NFILESMISSNG" IS 'The number of missing files for datasets';
+
+commit;
+```
+
 ## 15 Jun 2022: add validation for schedconfig json
 ```
 ALTER TABLE ATLAS_PANDA.schedconfig_json

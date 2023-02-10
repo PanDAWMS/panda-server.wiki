@@ -1,5 +1,6 @@
 ## 10 Feb 2023 (DB version 0.0.13): add ATLAS_PANDA.CARBON_REGION_EMISSIONS table
 
+```
 CREATE TABLE "ATLAS_PANDA"."CARBON_REGION_EMISSIONS" 
    (	
     "REGION" VARCHAR2(16 BYTE), 
@@ -12,7 +13,7 @@ COMMENT ON TABLE "ATLAS_PANDA"."CARBON_REGION_EMISSIONS"  IS 'Table to store CO2
 COMMENT ON COLUMN "ATLAS_PANDA"."CARBON_REGION_EMISSIONS"."REGION" IS 'The name of the region. The region is usually a country, but can be more fine grained in large countries';
 COMMENT ON COLUMN "ATLAS_PANDA"."CARBON_REGION_EMISSIONS"."TIMESTAMP" IS 'When the value was taken';
 COMMENT ON COLUMN "ATLAS_PANDA"."CARBON_REGION_EMISSIONS"."VALUE" IS 'Emissions value in gCO2/kWh';
-
+```
 
 ## 16 Sept 2022: add ATLAS_PANDA.TASK_EVALUATION table
 

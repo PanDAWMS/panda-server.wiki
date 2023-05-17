@@ -66,7 +66,7 @@ You can also start/stop the dependent services by themselves.
 # systemctl stop panda_daemon.service
 ```
 
-The parent service does not give much information about the status of the services. For this you should query the dependent services directly.
+The parent service does not give any information about the status of the services. For this you need to query the dependent services directly.
 ```
 lrwxrwxrwx. 1 root root 40 May 17 12:25 panda_daemon.service -> /etc/systemd/system/panda_daemon.service
 # systemctl status panda_httpd.service
@@ -84,7 +84,7 @@ lrwxrwxrwx. 1 root root 40 May 17 12:25 panda_daemon.service -> /etc/systemd/sys
 ...
 ```
 
-If there are issues starting the service, you can get additional information using `jourcanlctl`.
+If there are issues starting the service, you can get additional information using `jourcalctl`.
 ```
 # journalctl -xeu panda_httpd.service
 ```

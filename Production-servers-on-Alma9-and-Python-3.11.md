@@ -1,3 +1,6 @@
+## Instance naming
+The instances are getting the aliases `atlas-pandaserver-al9-<ID>`. At the moment of the writing we have instances 01 and 02.
+
 ## Puppet prerequisite
 
 * Puppet environment: production, Roger

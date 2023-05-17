@@ -37,7 +37,7 @@ Bring in optional pip dependency `atlasprod` to install oracle and rucio client:
 
 ## Services are managed by `systemd`
 
-We have a parent (fake) service for `panda`, and two dependent, real services `panda_daemon` and `panda_httpd`. 
+We have a parent (fake) service for `panda`, and two dependent (real) services `panda_daemon` and `panda_httpd`. 
 ```
 # ls -lrt /etc/systemd/system/panda*
 -rw-r--r--. 1 root root 320 May 17 12:24 /etc/systemd/system/panda.service

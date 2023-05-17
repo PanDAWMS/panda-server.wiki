@@ -1,0 +1,99 @@
+## Puppet prerequisite
+
+* Puppet environment: production, Roger
+* state: production
+* Foreman hostgroup: `vopanda/pandaserver/server_alma9`
+
+
+## Python VENV
+
+System env variable: `VIRTUAL_ENV`
+
+Location: `/opt/panda`
+
+```
+# /opt/panda/bin/python -V
+Python 3.11.2
+```
+
+PanDA code under: `/opt/panda/lib/python3.11/site-packages/pandaserver`
+
+
+## Installation and Upgrade
+
+### Full installation
+
+Bring in optional pip dependency `atlasprod` to install oracle and rucio client:
+
+```
+/opt/panda/bin/pip install --upgrade git+https://github.com/PanDAWMS/panda-server.git#egg=panda-server[atlasprod]
+```
+
+### Upgrade PanDA code only
+
+```
+/opt/panda/bin/pip install --upgrade git+https://github.com/PanDAWMS/panda-server.git
+```
+
+## Services are managed by `systemd`
+
+We have a parent (fake) service for `panda`, and two dependent, real services `panda_daemon` and `panda_httpd`. 
+```
+# ls -lrt /etc/systemd/system/panda*
+-rw-r--r--. 1 root root 320 May 17 12:24 /etc/systemd/system/panda.service
+-rw-r--r--. 1 root root 519 May 17 12:24 /etc/systemd/system/panda_daemon.service
+-rw-r--r--. 1 root root 390 May 17 12:24 /etc/systemd/system/panda_httpd.service
+```
+The very first time after setting up a machine, you need to enable the services.
+```
+systemctl enable panda.service
+systemctl enable panda_daemon.service
+systemctl enable panda_httpd.service
+```
+
+You can start/stop the parent service and it should trigger the start/stop of the dependent services.
+```
+# systemctl start panda.service
+# systemctl stop panda.service
+```
+
+You can also start/stop the dependent services.
+```
+# systemctl start panda_httpd.service
+# systemctl stop panda_httpd.service
+
+# systemctl start panda_daemon.service
+# systemctl stop panda_daemon.service
+```
+
+The parent service does not give much information about the status of the services. For this you should query the dependent services directly.
+```
+lrwxrwxrwx. 1 root root 40 May 17 12:25 panda_daemon.service -> /etc/systemd/system/panda_daemon.service
+# systemctl status panda_httpd.service
+● panda_httpd.service - PanDA server httpd service
+     Loaded: loaded (/etc/systemd/system/panda_httpd.service; enabled; vendor preset: disabled)
+     Active: active (running) since Wed 2023-05-17 12:45:31 CEST; 35min ago
+   Main PID: 1530 (httpd)
+     Status: "Total requests: 24631; Idle/Busy workers 94/6;Requests/sec: 11.7; Bytes served/sec: 320KB/sec"
+      Tasks: 214 (limit: 91328)
+     Memory: 2.6G
+        CPU: 16min 15.406s
+     CGroup: /system.slice/panda_httpd.service
+             ├─ 1530 /usr/sbin/httpd -f /etc/panda/panda_server-httpd.conf -k start -D FOREGROUND
+             ├─ 1943 /usr/sbin/httpd -f /etc/panda/panda_server-httpd.conf -k start -D FOREGROUND
+...
+```
+
+If there are issues starting the service, you can get additional information using `jourcanlctl`.
+```
+# journalctl -xeu panda_httpd.service
+```
+
+## Steps to online new node
+
+* Start panda server and squid
+* Open the ports 25080 (http), 25085 (squid), 25443 (https) (CSOps/CERN Firewall)
+* Add to squid config as new peer (CSOps)
+* Add to LB of pandaserver.cern.ch (CSOps)
+* Enable the services
+* Install panda server code through pip

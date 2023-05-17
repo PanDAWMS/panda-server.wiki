@@ -57,7 +57,7 @@ You can start/stop the parent service and it should trigger the start/stop of th
 # systemctl stop panda.service
 ```
 
-You can also start/stop the dependent services.
+You can also start/stop the dependent services by themselves.
 ```
 # systemctl start panda_httpd.service
 # systemctl stop panda_httpd.service

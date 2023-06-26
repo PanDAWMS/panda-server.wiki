@@ -87,7 +87,7 @@ lrwxrwxrwx. 1 root root 40 May 17 12:25 panda_daemon.service -> /etc/systemd/sys
 ...
 ```
 
-If there are issues starting the service, you can get additional information using `jourcalctl`.
+If there are issues starting the service, you can get additional information using `journalctl`.
 ```
 # journalctl -xeu panda_httpd.service
 ```

@@ -92,6 +92,17 @@ If there are issues starting the service, you can get additional information usi
 # journalctl -xeu panda_httpd.service
 ```
 
+## Logrotate timing
+Log rotate running times are now handled by `systemd timers`. You can see the time using this command:
+```
+[root@aipanda091 panda]# systemctl list-timers logrotate
+NEXT                         LEFT     LAST                         PASSED       UNIT            ACTIVATES
+Tue 2023-06-27 09:14:58 CEST 16h left Mon 2023-06-26 16:12:08 CEST 4min 52s ago logrotate.timer logrotate.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+```
+
 ## Steps to online new node
 
 * Start panda server and squid

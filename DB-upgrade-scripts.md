@@ -1,4 +1,13 @@
-## 28 Mar 2023 (DB version 0.0.14): add CPU_ARCHITECTURE_LEVEL column to job tables
+## 28 Jun 2023 (DB version 0.0.14): add ERROR_DIAG column to JEDI_EVENTS table
+
+```
+-- AS ATLAS_PANDA
+ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
+ALTER TABLE "ATLAS_PANDA"."JEDI_EVENTS" ADD ("ERROR_DIAG" VARCHAR2(500 BYTE));
+COMMIT;
+```
+
+## 28 Mar 2023 (DB version 0.0.14): add ERROR_DIAG column to job tables
 
 ```
 -- AS ATLAS_PANDA

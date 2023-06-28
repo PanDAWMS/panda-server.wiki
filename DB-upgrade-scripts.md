@@ -1,4 +1,4 @@
-## 28 Jun 2023 (DB version 0.0.14): add ERROR_DIAG column to JEDI_EVENTS table
+## 28 Jun 2023 (DB version 0.0.X): add ERROR_DIAG column to JEDI_EVENTS table
 
 ```
 -- AS ATLAS_PANDA

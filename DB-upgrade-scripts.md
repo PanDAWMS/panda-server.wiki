@@ -1,9 +1,13 @@
-## 28 Jun 2023 (DB version 0.0.X): add ERROR_DIAG column to JEDI_EVENTS table
+## 28 Jun 2023 (DB version 0.0.15): add ERROR_DIAG column to JEDI_EVENTS table
 
 ```
 -- AS ATLAS_PANDA
 ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
 ALTER TABLE "ATLAS_PANDA"."JEDI_EVENTS" ADD ("ERROR_DIAG" VARCHAR2(500 BYTE));
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=15 where component ='SCHEMA';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=15 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=15 where component ='SERVER';
 COMMIT;
 ```
 

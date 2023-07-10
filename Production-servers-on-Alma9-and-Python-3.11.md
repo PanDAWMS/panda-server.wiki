@@ -69,9 +69,15 @@ You can also start/stop the dependent services by themselves.
 # systemctl stop panda_daemon.service
 ```
 
-The parent service does not give any information about the status of the services. For this you need to query the dependent services directly.
+Systemd will not print anything out to the console. Instead you need to query the output by running:
 ```
-lrwxrwxrwx. 1 root root 40 May 17 12:25 panda_daemon.service -> /etc/systemd/system/panda_daemon.service
+# systemctl status panda.service
+```
+Here you will find information, for example if the DB Schema check was passed.
+
+
+The parent service does not give any information about the status of the sub-services. For this you need to query the dependent services directly.
+```
 # systemctl status panda_httpd.service
 ● panda_httpd.service - PanDA server httpd service
      Loaded: loaded (/etc/systemd/system/panda_httpd.service; enabled; vendor preset: disabled)

@@ -29,7 +29,7 @@ PanDA code under: `/opt/panda/lib/python3.11/site-packages/pandaserver`
 Bring in optional pip dependency `atlasprod` to install oracle and rucio client:
 
 ```
-/opt/panda/bin/pip install --upgrade git+https://github.com/PanDAWMS/panda-server.git#egg=panda-server[atlasprod]
+/opt/panda/bin/pip install panda-server[atlasprod]
 ```
 
 ### Upgrade PanDA code only

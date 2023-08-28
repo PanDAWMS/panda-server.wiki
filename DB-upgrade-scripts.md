@@ -1,6 +1,8 @@
 ## 28 Aug 2023 (DB version 0.0.16): add REALMODIFICATIONTIME column to JEDI_TASKS table
 
 ```
+ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
+
 -- Update versions
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=16 where component='JEDI';
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=16 where component='SERVER';

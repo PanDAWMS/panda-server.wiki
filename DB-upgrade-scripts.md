@@ -3,11 +3,6 @@
 ```
 ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
 
--- Update versions
-UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=16 where component='JEDI';
-UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=16 where component='SERVER';
-COMMIT;
-
 -- MODIFICATIONTIME TRIGGER
 -- New column JEDI_TASKS.REALMODIFICATIONTIME
 ALTER TABLE "ATLAS_PANDA"."JEDI_TASKS" ADD ("REALMODIFICATIONTIME" DATE);
@@ -230,4 +225,9 @@ CREATE TABLE "DOMA_PANDA"."METRICS"
     CONSTRAINT ensure_json_metrics CHECK (value_json IS JSON),
     CONSTRAINT METRICS_SITE_GSHARE_METRIC_UQ UNIQUE (computingsite, gshare, metric)
   );
+
+-- Update versions
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=16 where component='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=16 where component='SERVER';
+COMMIT;
 ```

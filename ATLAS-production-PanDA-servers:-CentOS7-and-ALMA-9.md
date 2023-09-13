@@ -1,6 +1,6 @@
 ## Instance overview
 
-### Operating systems and pythong versions
+### Operating systems and python versions
 We are currently running a combination of CentOS7 and ALMA9 instances, while the Linux future is being defined and we complete the migration.
 
 * CentOS7 nodes use python3.10

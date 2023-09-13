@@ -12,6 +12,8 @@ We are currently running a combination of CentOS7 and ALMA9 instances, while the
 * Foreman CentOS7 hostgroup: `vopanda/pandaserver/server_py3`
 * Foreman ALMA9 hostgroup: `vopanda/pandaserver/server_alma9`
 
+## Node aliases
+
 ## Python virtual environment
 
 System env variable: `VIRTUAL_ENV`

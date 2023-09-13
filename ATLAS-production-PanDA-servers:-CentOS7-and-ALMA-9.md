@@ -23,10 +23,16 @@ Location: `/opt/panda`
 Python 3.10.7
 ```
 
+The PanDA code will be under: `/opt/panda/lib/python3.10/site-packages/pandaserver`
+
+
 ```
 [ALMA9 NODE]# /opt/panda/bin/python -V
 Python 3.11.2
 ```
+The PanDA code will be under: `/opt/panda/lib/python3.11/site-packages/pandaserver`
+
+
 ## Installation and Upgrade
 
 ### Full installation

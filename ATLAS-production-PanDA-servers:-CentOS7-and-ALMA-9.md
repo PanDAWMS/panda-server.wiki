@@ -1,25 +1,30 @@
-## Overview
+## Instance overview
 
+### Operating systems and pythong versions
 We are currently running a combination of CentOS7 and ALMA9 instances, while the Linux future is being defined and we complete the migration.
 
 * CentOS7 nodes use python3.10
 * ALMA9 nodes use python3.11
 
-## Puppet prerequisite
+### Puppet prerequisite
 
 * Puppet environment: production, Roger
 * state: production
 * Foreman CentOS7 hostgroup: `vopanda/pandaserver/server_py3`
 * Foreman ALMA9 hostgroup: `vopanda/pandaserver/server_alma9`
 
-## Node aliases
+### Node aliases
 
 Our PanDA server nodes have the aliases `atlas-pandaserver-<2 digit number>.cern.ch`.
 
 CentOS7 nodes are currently `00` to `06`.
 ALMA9 nodes are currently `07` and `08`.
 
-## Python virtual environment
+## Installation
+
+Full installation guide can be found under: https://panda-wms.readthedocs.io/en/latest/installation/server.html. The objective of this wiki is just to give an overview of the ATLAS production instances.
+
+### Python virtual environment
 
 System env variable: `VIRTUAL_ENV`
 
@@ -32,7 +37,6 @@ Python 3.10.7
 
 The PanDA code will be under: `/opt/panda/lib/python3.10/site-packages/pandaserver`
 
-
 ```
 [ALMA9 NODE]# /opt/panda/bin/python -V
 Python 3.11.2
@@ -40,23 +44,21 @@ Python 3.11.2
 The PanDA code will be under: `/opt/panda/lib/python3.11/site-packages/pandaserver`
 
 
-## Installation and Upgrade
+### Installing and updating the code
 
-### Full installation
-
-Bring in optional pip dependency `atlasprod` to install oracle and rucio client:
+The first time you install the code, you will want to bring in all `atlasprod` dependencies to install e.g. cx_oracle and the Rucio client:
 
 ```
 /opt/panda/bin/pip install panda-server[atlasprod]
 ```
 
-### Upgrade PanDA code only
+In order to install just the latest PanDA server code from github:
 
 ```
-/opt/panda/bin/pip install --upgrade git+https://github.com/PanDAWMS/panda-server.git
+/opt/panda/bin/pip install --no-deps --force-reinstall git+https://github.com/PanDAWMS/panda-server.git
 ```
 
-## Services are managed by `systemd`
+## `systemd` services
 
 The environment for systemd services has to be passed in a new format. The environment file is `/etc/sysconfig/panda_server_env`.
 

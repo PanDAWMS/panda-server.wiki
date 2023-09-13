@@ -135,10 +135,10 @@ Pass --all to see loaded but inactive timers, too.
 
 ## Steps to online new node
 
+* Install panda server code through pip
 * Start panda server and squid
 * Open the ports 25080 (http), 25085 (squid), 25443 (https) (CSOps/CERN Firewall)
 * Add to squid config as new peer (CSOps)
 * Add to LB of pandaserver.cern.ch (CSOps)
 * New nodes have to be registered to the `bigpanda` group host certificate (CSOps and CERN IT)
 * Enable the services
-* Install panda server code through pip

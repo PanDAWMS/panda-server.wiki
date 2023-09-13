@@ -12,7 +12,7 @@ We are currently running a combination of CentOS7 and ALMA9 instances, while the
 * Foreman CentOS7 hostgroup: `vopanda/pandaserver/server_py3`
 * Foreman ALMA9 hostgroup: `vopanda/pandaserver/server_alma9`
 
-## Python VENV
+## Python virtual environment
 
 System env variable: `VIRTUAL_ENV`
 
@@ -50,6 +50,8 @@ Bring in optional pip dependency `atlasprod` to install oracle and rucio client:
 ```
 
 ## Services are managed by `systemd`
+
+The environment for systemd services has to be passed in a new format. The environment file is `/etc/sysconfig/panda_server_env`.
 
 We have a parent (fake) service for `panda`, and two dependent (real) services `panda_daemon` and `panda_httpd`. 
 ```

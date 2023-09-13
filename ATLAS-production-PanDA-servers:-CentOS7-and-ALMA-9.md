@@ -14,6 +14,11 @@ We are currently running a combination of CentOS7 and ALMA9 instances, while the
 
 ## Node aliases
 
+Our PanDA server nodes have the aliases `atlas-pandaserver-<2 digit number>.cern.ch`.
+
+CentOS7 nodes are currently `00` to `06`.
+ALMA9 nodes are currently `07` and `08`.
+
 ## Python virtual environment
 
 System env variable: `VIRTUAL_ENV`

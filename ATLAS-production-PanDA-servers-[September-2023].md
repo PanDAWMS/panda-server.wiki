@@ -1,24 +1,17 @@
 ## Instance overview
 
 ### Operating systems and python versions
-We are currently running a combination of CentOS7 and ALMA9 instances, while the Linux future is being defined and we complete the migration.
-
-* CentOS7 nodes use python3.10
-* ALMA9 nodes use python3.11
+We are currently running ALMA9 instances and python3.11
 
 ### Puppet prerequisite
 
 * Puppet environment: production, Roger
 * state: production
-* Foreman CentOS7 hostgroup: `vopanda/pandaserver/server_py3`
 * Foreman ALMA9 hostgroup: `vopanda/pandaserver/server_alma9`
 
 ### Node aliases
 
-Our PanDA server nodes have the aliases `atlas-pandaserver-<2 digit number>.cern.ch`.
-
-CentOS7 nodes are currently `00` to `06`.
-ALMA9 nodes are currently `07` and `08`.
+Our PanDA server nodes have the aliases `atlas-pandaserver-<2 digit number>.cern.ch`, running from 00 to 08.
 
 ## Installation
 
@@ -31,18 +24,10 @@ System env variable: `VIRTUAL_ENV`
 Location: `/opt/panda`
 
 ```
-[CENTOS7 NODE]# /opt/panda/bin/python -V
-Python 3.10.7
-```
-
-The PanDA code will be under: `/opt/panda/lib/python3.10/site-packages/pandaserver`
-
-```
-[ALMA9 NODE]# /opt/panda/bin/python -V
+[NODE]# /opt/panda/bin/python -V
 Python 3.11.2
 ```
 The PanDA code will be under: `/opt/panda/lib/python3.11/site-packages/pandaserver`
-
 
 ### Installing and updating the code
 

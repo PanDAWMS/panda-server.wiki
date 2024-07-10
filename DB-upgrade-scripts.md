@@ -1,3 +1,17 @@
+## 10 July 2024 (DB version 0.0.18): add MINRAMCOUNT column to Harvester Worker table
+
+```
+ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
+ALTER TABLE "ATLAS_PANDA"."HARVESTER_WORKERS" ADD "MINRAMCOUNT" NUMBER(11,0);
+
+COMMENT ON COLUMN "ATLAS_PANDA"."HARVESTER_WORKERS"."MINRAMCOUNT" IS 'Worker memory requirements';
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=18 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=18 where component ='SERVER';
+COMMIT
+```
+
+
 ## 21 May 2024 (DB version 0.0.17): add OUTPUTFILETYPE column to JOBS tables
 
 ```

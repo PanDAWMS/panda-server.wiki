@@ -1,3 +1,91 @@
+## 2 September 2024 (DB version 0.0.19): add NUM_OF_CORES column to mv_jobsactive4_stats
+
+```
+ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
+ALTER TABLE "ATLAS_PANDA"."MV_JOBSACTIVE4_STATS" ADD "NUM_OF_CORES" NUMBER;
+
+COMMENT ON COLUMN "ATLAS_PANDA"."MV_JOBSACTIVE4_STATS"."NUM_OF_CORES" IS 'Number of cores computed by grouping all set of attributes(columns) listed in that column, ';
+
+--------------------------------------------------------
+--  DDL for Procedure UPDATE_JOBSACTIVE_STATS
+--------------------------------------------------------
+set define off;
+
+  CREATE OR REPLACE PROCEDURE "ATLAS_PANDA"."UPDATE_JOBSACTIVE_STATS" 
+AS
+BEGIN
+
+-- ver 1.2 , last modified on 2th July 2013
+-- added VO and WORKQUEUE_ID columns
+
+-- to easy identify the session and better view on resource usage by setting a dedicated module for the PanDA jobs
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => 'PanDA scheduler job', action_name => 'Aggregates data for the active jobs!');
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => sys_context('userenv', 'host') || ' ( ' || sys_context('userenv', 'ip_address') || ' )' );
+
+
+DELETE from mv_jobsactive4_stats;
+
+INSERT INTO mv_jobsactive4_stats
+  (CUR_DATE,
+  CLOUD,
+  COMPUTINGSITE,
+  COUNTRYGROUP,
+  WORKINGGROUP,
+  RELOCATIONFLAG,
+  JOBSTATUS,
+  PROCESSINGTYPE,
+  PRODSOURCELABEL,
+  CURRENTPRIORITY,
+  VO,
+  WORKQUEUE_ID,
+  NUM_OF_JOBS,
+  NUM_OF_CORES
+  )
+  SELECT
+    sysdate,
+    cloud,
+    computingSite,
+    countrygroup,
+    workinggroup,
+    relocationflag,
+    jobStatus,
+    processingType,
+    prodSourceLabel,
+    TRUNC(currentPriority, -1) AS currentPriority,
+    VO,
+    WORKQUEUE_ID,
+    COUNT(*)  AS num_of_jobs,
+    SUM(COALESCE(actualcorecount, corecount)) AS num_of_cores
+  FROM jobsActive4
+  GROUP BY
+    sysdate,
+    cloud,
+    computingSite,
+    countrygroup,
+    workinggroup,
+    relocationflag,
+    jobStatus,
+    processingType,
+    prodSourceLabel,
+    TRUNC(currentPriority, -1),
+    VO,
+    WORKQUEUE_ID;
+commit;
+
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => null, action_name => null);
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
+
+end;
+
+/
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=19 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=19 where component ='SERVER';
+COMMIT;
+```
+
+
+
 ## 10 July 2024 (DB version 0.0.18): add MINRAMCOUNT column to Harvester Worker table
 
 ```

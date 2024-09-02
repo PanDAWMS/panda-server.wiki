@@ -6,15 +6,14 @@ ALTER TABLE "ATLAS_PANDA"."MV_JOBSACTIVE4_STATS" ADD "NUM_OF_CORES" NUMBER;
 
 COMMENT ON COLUMN "ATLAS_PANDA"."MV_JOBSACTIVE4_STATS"."NUM_OF_CORES" IS 'Number of cores computed by grouping all set of attributes(columns) listed in that column, ';
 
---------------------------------------------------------
---  DDL for Procedure UPDATE_JOBSACTIVE_STATS
---------------------------------------------------------
 set define off;
 
   CREATE OR REPLACE PROCEDURE "ATLAS_PANDA"."UPDATE_JOBSACTIVE_STATS" 
 AS
 BEGIN
 
+-- ver 1.3 , last modified on 2nd September 2024
+-- added NUM_OF_CORES columns
 -- ver 1.2 , last modified on 2th July 2013
 -- added VO and WORKQUEUE_ID columns
 

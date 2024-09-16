@@ -1,3 +1,104 @@
+## 16 September 2024 (DB version 0.0.20): add ATLAS_PANDA.JOBS_SHARE_STATS.PRORATED_MEM_AVG and ATLAS_PANDA.JOBSDEFINED_SHARE_STATS.PRORATED_MEM_AVG 
+
+```
+ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
+ALTER TABLE "ATLAS_PANDA"."JOBS_SHARE_STATS" ADD "PRORATED_MEM_AVG" NUMBER(11,2);
+ALTER TABLE "ATLAS_PANDA"."JOBSDEFINED_SHARE_STATS" ADD "PRORATED_MEM_AVG" NUMBER(11,2);    
+
+COMMENT ON COLUMN "ATLAS_PANDA"."JOBS_SHARE_STATS"."PRORATED_MEM_AVG" IS 'avg(minRamCount/corecount)';
+COMMENT ON COLUMN "ATLAS_PANDA"."JOBS_SHARE_STATS"."PRORATED_MEM_AVG" IS 'Dummy entry, only for compatibility';
+
+set define off;
+
+CREATE OR REPLACE PROCEDURE "ATLAS_PANDA"."UPDATE_JOBSACT_STATS_BY_GSHARE"
+AS
+BEGIN
+-- 16th Sept 2024 , ver 1.6
+-- 14th Nov 2023 , ver 1.5
+-- 27th Nov 2020 , ver 1.4
+-- 29th Jan 2018 , ver 1.3
+-- to easily identify the session and better view on resource usage by setting a dedicated module for the PanDA jobs
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => 'PanDA scheduler job', action_name => 'Aggregates data by global share for the active jobs!');
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => sys_context('userenv', 'host') || ' ( ' || sys_context('userenv', 'ip_address') || ' )' );
+
+DELETE from ATLAS_PANDA.JOBS_SHARE_STATS;
+
+INSERT INTO ATLAS_PANDA.JOBS_SHARE_STATS (TS, GSHARE, WORKQUEUE_ID, RESOURCE_TYPE,
+                                          COMPUTINGSITE, JOBSTATUS,
+                                          MAXPRIORITY, PRORATED_DISKIO_AVG, PRORATED_MEM_AVG, NJOBS, HS, VO)
+WITH
+    sc_slimmed AS (
+    SELECT /*+ MATERIALIZE */ sc.panda_queue AS pq, sc.data.corepower AS cp
+    FROM ATLAS_PANDA.schedconfig_json sc
+    )
+SELECT sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus,
+      MAX(currentPriority) AS maxPriority,
+      AVG(diskIO/NVL(ja4.coreCount, 1)) AS proratedDiskioAvg, AVG(minRamCount/NVL(ja4.coreCount, 1)) AS proratedMemAvg,
+      COUNT(*) AS num_of_jobs, COUNT(*) * NVL(ja4.coreCount, 1) * sc_s.cp AS HS, VO
+FROM ATLAS_PANDA.jobsActive4 ja4, sc_slimmed sc_s
+WHERE ja4.computingsite = sc_s.pq
+GROUP BY sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus, ja4.coreCount, sc_s.cp, VO;
+
+
+COMMIT;
+
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => null, action_name => null);
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
+
+end;
+/
+
+
+--------------------------------------------------------
+--  DDL for Procedure UPDATE_JOBSDEF_STATS_BY_GSHARE
+--------------------------------------------------------
+set define off;
+
+CREATE OR REPLACE PROCEDURE "ATLAS_PANDA"."UPDATE_JOBSDEF_STATS_BY_GSHARE"
+AS
+BEGIN
+-- 16th Sept 2024 , ver 1.2
+-- 14th Nov 2023 , ver 1.1
+-- 27th Nov 2020 , ver 1.0
+-- Based on UPDATE_JOBSACT_STATS_BY_GSHARE
+-- to easily identify the session and better view on resource usage by setting a dedicated module for the PanDA jobs
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => 'PanDA scheduler job', action_name => 'Aggregates data by global share for the active jobs!');
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => sys_context('userenv', 'host') || ' ( ' || sys_context('userenv', 'ip_address') || ' )' );
+
+
+DELETE from ATLAS_PANDA.JOBSDEFINED_SHARE_STATS;
+
+INSERT INTO ATLAS_PANDA.JOBSDEFINED_SHARE_STATS (TS, GSHARE, WORKQUEUE_ID, RESOURCE_TYPE,
+                                          COMPUTINGSITE, JOBSTATUS,
+                                          MAXPRIORITY, PRORATED_DISKIO_AVG, PRORATED_MEM_AVG, NJOBS, HS, VO)
+WITH
+    sc_slimmed AS (
+    SELECT /*+ MATERIALIZE */ sc.panda_queue AS pq, sc.data.corepower AS cp
+    FROM ATLAS_PANDA.schedconfig_json sc
+    )
+SELECT sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus,
+      MAX(currentPriority) AS maxPriority,
+      AVG(diskIO/NVL(ja4.coreCount, 1)) AS proratedDiskioAvg, AVG(minRamCount/NVL(ja4.coreCount, 1)) AS proratedDiskioAvg,
+      COUNT(*) AS num_of_jobs, COUNT(*) * NVL(ja4.coreCount, 1) * sc_s.cp AS HS, VO
+FROM ATLAS_PANDA.jobsDefined4 ja4, sc_slimmed sc_s
+WHERE ja4.computingsite = sc_s.pq
+GROUP BY sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus, ja4.coreCount, sc_s.cp, VO;
+
+
+COMMIT;
+
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => null, action_name => null);
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
+
+end;
+/
+
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=19 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=19 where component ='SERVER';
+COMMIT;
+```
+
 ## 2 September 2024 (DB version 0.0.19): add NUM_OF_CORES column to mv_jobsactive4_stats
 
 ```

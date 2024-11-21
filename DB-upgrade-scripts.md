@@ -1,4 +1,4 @@
-## 21 November 2024 (DB version 0.0.22): add DATA_CAROUSEL tables&sequence. Add new column JEDI_TASKS.framework
+## 21 November 2024 (DB version 0.0.22): add ERROR_CLASSIFICATION table
 
 ```
 CREATE TABLE "ATLAS_PANDA"."ERROR_CLASSIFICATION" ( 

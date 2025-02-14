@@ -1,3 +1,22 @@
+## 14 February 2025 (DB version 0.0.24): add system metric related tables and columns
+
+```
+ALTER TABLE "ATLAS_PANDA"."DATA_CAROUSEL_REQUESTS" 
+ADD (
+    "SOURCE_TAPE" VARCHAR2(64 BYTE),
+    "PARAMETERS" CLOB
+);
+
+ALTER TABLE "ATLAS_PANDA"."DATA_CAROUSEL_REQUESTS" ADD CONSTRAINT ensure_json_parameters CHECK ("PARAMETERS" IS JSON);
+
+COMMENT ON COLUMN "ATLAS_PANDA"."DATA_CAROUSEL_REQUESTS"."SOURCE_TAPE" IS 'Physical tape behind source RSE';
+COMMENT ON COLUMN "ATLAS_PANDA"."DATA_CAROUSEL_REQUESTS"."PARAMETERS" IS 'Extra parameters of staging in JSON';
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=24 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=24 where component ='SERVER';
+COMMIT;
+```
+
 ## 04 December 2024 (DB version 0.0.23): add system metric related tables and columns
 
 ```

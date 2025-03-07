@@ -1,5 +1,40 @@
 ## 24 February 2025 (DB version 0.0.25): add worker node map and cpu benchmarks
 ```
+CREATE TABLE "ATLAS_PANDA"."WORKER_NODE"(
+    "SITE" varchar2(128),
+    "HOST_NAME" varchar2(128),
+    "CPU_MODEL" varchar(128),
+    "N_LOGICAL_CPUS" number(9,0),
+    "N_SOCKETS" number(9,0),
+    "CORES_PER_SOCKET" number(9,0),
+    "THREADS_PER_CORE" number(9,0),
+    "CPU_ARCHITECTURE" varchar2(20),
+    "CPU_ARCHITECTURE_LEVEL" varchar2(20),
+    "CLOCK_SPEED" number(9,2),
+    "TOTAL_MEMORY" number(9,0),
+    "LAST_SEEN" date,
+    CONSTRAINT PK_WORKER_NODE_MAP PRIMARY KEY ("SITE", "HOST_NAME", "CPU_MODEL")
+)ORGANIZATION INDEX COMPRESS 1;
+
+CREATE INDEX IDX_WORKER_NODE_LAST_SEEN ON "ATLAS_PANDA"."WORKER_NODE"("LAST_SEEN");
+
+-- Table Comment
+COMMENT ON TABLE "ATLAS_PANDA"."WORKER_NODE" IS 'Stores information about worker nodes seen by PanDA pilots';
+
+-- Column Comments
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."SITE" IS 'The name of the site (not PanDA queue) where the worker node is located.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."HOST_NAME" IS 'The hostname of the worker node.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."CPU_MODEL" IS 'The specific model of the CPU.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."N_LOGICAL_CPUS" IS 'Total number of logical CPUs (calculated as sockets * cores per socket * threads per core).';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."N_SOCKETS" IS 'Number of physical CPU sockets.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."CORES_PER_SOCKET" IS 'Number of CPU cores per physical socket.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."THREADS_PER_CORE" IS 'Number of threads per CPU core.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."CPU_ARCHITECTURE" IS 'The CPU architecture (e.g., x86_64, ARM).';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."CPU_ARCHITECTURE_LEVEL" IS 'The specific level/version of the CPU architecture.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."CLOCK_SPEED" IS 'Clock speed of the CPU in GHz.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."TOTAL_MEMORY" IS 'Total amount of RAM in MB.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."LAST_SEEN" IS 'Timestamp of the last time the worker node was active.';
+
 CREATE TABLE "ATLAS_PANDA"."CPU_BENCHMARKS" (
     "CPU_TYPE" VARCHAR2(128),
     "SMT_ENABLED" NUMBER(1),  -- 0 or 1

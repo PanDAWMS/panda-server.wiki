@@ -1,3 +1,13 @@
+## 09 April 2025 (DB version 0.0.26): add total local disk to worker node
+```
+ALTER TABLE "ATLAS_PANDA"."WORKER_NODE"
+ADD "TOTAL_LOCAL_DISK" number(9,0);
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."CLOCK_SPEED" IS 'Clock speed of the CPU in MHz.';
+COMMENT ON COLUMN "ATLAS_PANDA"."WORKER_NODE"."TOTAL_LOCAL_DISK" IS 'Total local disk in GB.';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=26 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=26 where component ='SERVER';
+COMMIT;
+```
 ## 24 February 2025 (DB version 0.0.25): add worker node map and cpu benchmarks
 ```
 CREATE TABLE "ATLAS_PANDA"."WORKER_NODE"(

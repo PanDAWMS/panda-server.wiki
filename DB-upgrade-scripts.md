@@ -1,3 +1,103 @@
+## 30 April 2025 (DB version 0.0.27): add NUCLEUS in JOBS_SHARE_STATS and adjust the oracle job accordingly
+```
+alter table "ATLAS_PANDA"."JOBS_SHARE_STATS" add "NUCLEUS" VARCHAR2(52 BYTE);
+COMMENT ON COLUMN "ATLAS_PANDA"."JOBS_SHARE_STATS"."NUCLEUS" IS 'Name of the site where the task is assigned in WORLD cloud';
+alter table "ATLAS_PANDA"."JOBSDEFINED_SHARE_STATS" add "NUCLEUS" VARCHAR2(52 BYTE);
+COMMENT ON COLUMN "ATLAS_PANDA"."JOBSDEFINED_SHARE_STATS"."NUCLEUS" IS 'Name of the site where the task is assigned in WORLD cloud';
+
+--------------------------------------------------------
+--  DDL for Procedure UPDATE_JOBSACT_STATS_BY_GSHARE
+--------------------------------------------------------
+set define off;
+
+CREATE OR REPLACE PROCEDURE "ATLAS_PANDA"."UPDATE_JOBSACT_STATS_BY_GSHARE"
+AS
+BEGIN
+-- 16th Sept 2024 , ver 1.6
+-- 14th Nov 2023 , ver 1.5
+-- 27th Nov 2020 , ver 1.4
+-- 29th Jan 2018 , ver 1.3
+-- to easily identify the session and better view on resource usage by setting a dedicated module for the PanDA jobs
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => 'PanDA scheduler job', action_name => 'Aggregates data by global share for the active jobs!');
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => sys_context('userenv', 'host') || ' ( ' || sys_context('userenv', 'ip_address') || ' )' );
+
+DELETE from ATLAS_PANDA.JOBS_SHARE_STATS;
+
+INSERT INTO ATLAS_PANDA.JOBS_SHARE_STATS (TS, GSHARE, WORKQUEUE_ID, RESOURCE_TYPE,
+                                          COMPUTINGSITE, JOBSTATUS,
+                                          MAXPRIORITY, PRORATED_DISKIO_AVG, PRORATED_MEM_AVG, NJOBS, HS, VO, NUCLEUS)
+WITH
+    sc_slimmed AS (
+    SELECT /*+ MATERIALIZE */ sc.panda_queue AS pq, sc.data.corepower AS cp
+    FROM ATLAS_PANDA.schedconfig_json sc
+    )
+SELECT sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus,
+      MAX(currentPriority) AS maxPriority,
+      AVG(diskIO/NVL(ja4.coreCount, 1)) AS proratedDiskioAvg, AVG(minRamCount/NVL(ja4.coreCount, 1)) AS proratedMemAvg,
+      COUNT(*) AS num_of_jobs, COUNT(*) * NVL(ja4.coreCount, 1) * sc_s.cp AS HS, VO, NUCLEUS
+FROM ATLAS_PANDA.jobsActive4 ja4, sc_slimmed sc_s
+WHERE ja4.computingsite = sc_s.pq
+GROUP BY sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus, ja4.coreCount, sc_s.cp, VO, NUCLEUS;
+
+
+COMMIT;
+
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => null, action_name => null);
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
+
+end;
+/
+
+
+--------------------------------------------------------
+--  DDL for Procedure UPDATE_JOBSDEF_STATS_BY_GSHARE
+--------------------------------------------------------
+set define off;
+
+CREATE OR REPLACE PROCEDURE "ATLAS_PANDA"."UPDATE_JOBSDEF_STATS_BY_GSHARE"
+AS
+BEGIN
+-- 16th Sept 2024 , ver 1.2
+-- 14th Nov 2023 , ver 1.1
+-- 27th Nov 2020 , ver 1.0
+-- Based on UPDATE_JOBSACT_STATS_BY_GSHARE
+-- to easily identify the session and better view on resource usage by setting a dedicated module for the PanDA jobs
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => 'PanDA scheduler job', action_name => 'Aggregates data by global share for the active jobs!');
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => sys_context('userenv', 'host') || ' ( ' || sys_context('userenv', 'ip_address') || ' )' );
+
+
+DELETE from ATLAS_PANDA.JOBSDEFINED_SHARE_STATS;
+
+INSERT INTO ATLAS_PANDA.JOBSDEFINED_SHARE_STATS (TS, GSHARE, WORKQUEUE_ID, RESOURCE_TYPE,
+                                          COMPUTINGSITE, JOBSTATUS,
+                                          MAXPRIORITY, PRORATED_DISKIO_AVG, PRORATED_MEM_AVG, NJOBS, HS, VO, NUCLEUS)
+WITH
+    sc_slimmed AS (
+    SELECT /*+ MATERIALIZE */ sc.panda_queue AS pq, sc.data.corepower AS cp
+    FROM ATLAS_PANDA.schedconfig_json sc
+    )
+SELECT sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus,
+      MAX(currentPriority) AS maxPriority,
+      AVG(diskIO/NVL(ja4.coreCount, 1)) AS proratedDiskioAvg, AVG(minRamCount/NVL(ja4.coreCount, 1)) AS proratedDiskioAvg,
+      COUNT(*) AS num_of_jobs, COUNT(*) * NVL(ja4.coreCount, 1) * sc_s.cp AS HS, VO, NUCLEUS
+FROM ATLAS_PANDA.jobsDefined4 ja4, sc_slimmed sc_s
+WHERE ja4.computingsite = sc_s.pq
+GROUP BY sysdate, gshare, workqueue_id, ja4.resource_type, computingSite, jobStatus, ja4.coreCount, sc_s.cp, VO, NUCLEUS;
+
+
+COMMIT;
+
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => null, action_name => null);
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
+
+end;
+/
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=27 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=27 where component ='SERVER';
+COMMIT;
+```
+
 ## 09 April 2025 (DB version 0.0.26): add total local disk to worker node
 ```
 ALTER TABLE "ATLAS_PANDA"."WORKER_NODE"

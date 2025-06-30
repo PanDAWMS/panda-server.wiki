@@ -1,4 +1,4 @@
-## WIP 30 June 2025 (DB version 0.0.29): Alter JEDI_DATASET_CONTENTS table
+## [WIP] 30 June 2025 (DB version 0.0.29): Alter JEDI_DATASET_CONTENTS table
 ```
 ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
 alter table JEDI_DATASET_CONTENTS MODIFY
@@ -6,6 +6,9 @@ alter table JEDI_DATASET_CONTENTS MODIFY
 STARTEVENT               NUMBER(11),    
 ENDEVENT                 NUMBER(11)    
 );
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=29 where component ='JEDI';
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=29 where component ='SERVER';
 commit;
 ```
 ## 23 June 2025 (DB version 0.0.28): Create WORKER_NODE_GPUS table and alter DATA_CAROUSEL_REQUESTS table

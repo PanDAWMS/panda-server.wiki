@@ -1,3 +1,13 @@
+## WIP 30 June 2025 (DB version 0.0.29): Alter JEDI_DATASET_CONTENTS table
+```
+ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
+alter table JEDI_DATASET_CONTENTS MODIFY
+(
+STARTEVENT               NUMBER(11),    
+ENDEVENT                 NUMBER(11)    
+);
+commit;
+```
 ## 23 June 2025 (DB version 0.0.28): Create WORKER_NODE_GPUS table and alter DATA_CAROUSEL_REQUESTS table
 ```
 CREATE TABLE "ATLAS_PANDA"."WORKER_NODE_GPUS"(

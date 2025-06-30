@@ -3,6 +3,7 @@
 ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
 alter table JEDI_DATASET_CONTENTS MODIFY
 (
+FIRSTEVENT               NUMBER(11),
 STARTEVENT               NUMBER(11),    
 ENDEVENT                 NUMBER(11)    
 );

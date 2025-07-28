@@ -8,9 +8,7 @@ STARTEVENT               NUMBER(11),
 ENDEVENT                 NUMBER(11)    
 );
 
-
 CREATE INDEX "WN_METRICS_TIMESTAMP_IDX" ON "ATLAS_PANDA"."WORKER_NODE_METRICS" ("TIMESTAMP");
-
 
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=29 where component ='JEDI';
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=29 where component ='SERVER';

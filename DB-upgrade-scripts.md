@@ -1,4 +1,4 @@
-## [WIP] 30 June 2025 (DB version 0.0.29): Alter JEDI_DATASET_CONTENTS table
+## 8 Sept 2025 (DB version 0.0.29): Alter JEDI_DATASET_CONTENTS table
 ```
 ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
 alter table "ATLAS_PANDA".JEDI_DATASET_CONTENTS MODIFY
@@ -9,6 +9,11 @@ ENDEVENT                 NUMBER(11)
 );
 
 CREATE INDEX "WN_METRICS_TIMESTAMP_IDX" ON "ATLAS_PANDA"."WORKER_NODE_METRICS" ("TIMESTAMP");
+
+ALTER TABLE atlas_panda.ddm_endpoint
+  ADD (detailed_status CLOB 
+       CONSTRAINT detailed_status_is_json
+       CHECK (detailed_status IS JSON) ENABLE);
 
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=29 where component ='JEDI';
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=29 where component ='SERVER';

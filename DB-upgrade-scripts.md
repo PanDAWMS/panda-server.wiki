@@ -1,3 +1,115 @@
+## WiP: 24 Sept 2025 (DB version 0.0.30): Alter JEDI_DATASET_CONTENTS table
+```
+ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
+BEGIN
+  DBMS_SCHEDULER.DROP_JOB(job_name => 'UPDATE_WORKER_NODE_MAP_JOB');
+END;
+/
+DROP PROCEDURE "UPDATE_WORKER_NODE_MAP";
+DROP TABLE "ATLAS_PANDA"."WORKER_NODE_MAP";
+
+--------------------------------------------------------
+--  DDL for Procedure UPDATE_WORKER_NODE_METRICS
+--------------------------------------------------------
+set define off;
+
+create or replace PROCEDURE UPDATE_WORKER_NODE_METRICS
+AS
+BEGIN
+
+-- 2025 03 19, ver 1.0
+-- 2025 07 04, ver 1.1
+-- 2025 09 24, ver 1.2
+-- to easy identify the session and better view on resource usage by setting a dedicated module for the PanDA jobs
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => 'PanDA scheduler job', action_name => 'Updates worker node statistics with last days job and worker data');
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => sys_context('userenv', 'host') || ' ( ' || sys_context('userenv', 'ip_address') || ' )' );
+
+
+INSERT INTO "ATLAS_PANDA"."WORKER_NODE_METRICS" (site, host_name, key, statistics)
+WITH sc_slimmed AS (
+    SELECT
+        panda_queue,
+        scj.data.atlas_site AS atlas_site
+    FROM
+        atlas_panda.schedconfig_json scj
+),
+pilot_statistics AS(
+SELECT
+    sc_slimmed.atlas_site,
+    CASE
+        WHEN REGEXP_LIKE(jobsarchived4.modificationhost, '^[^@]+@atlprd[0-9]+-[^-]+-[^.]+\.cern\.ch$')
+        THEN REGEXP_SUBSTR(jobsarchived4.modificationhost, '@atlprd[0-9]+-[^-]+-([^.]+\.cern\.ch)', 1, 1, NULL, 1)
+        WHEN INSTR(jobsarchived4.modificationhost, '@') > 0
+        THEN REGEXP_SUBSTR(jobsarchived4.modificationhost, '@(.+)', 1, 1, NULL, 1)
+        ELSE jobsarchived4.modificationhost
+    END as worker_node,
+    'jobs' as KEY,
+    JSON_OBJECT(
+        KEY 'jobs_failed' VALUE COUNT(CASE WHEN jobstatus = 'failed' THEN 1 END),
+        KEY 'jobs_finished' VALUE COUNT(CASE WHEN jobstatus = 'finished' THEN 1 END),
+        KEY 'hc_failed' VALUE COUNT(CASE WHEN jobstatus = 'failed' AND produsername = 'gangarbt' THEN 1 END),
+        KEY 'hc_finished' VALUE COUNT(CASE WHEN jobstatus = 'finished' AND produsername = 'gangarbt' THEN 1 END),
+        KEY 'hssec_failed' VALUE SUM(CASE WHEN jobstatus = 'failed' THEN hs06sec ELSE 0 END),
+        KEY 'hssec_finished' VALUE SUM(CASE WHEN jobstatus = 'finished' THEN hs06sec ELSE 0 END)
+    ) AS pilot
+FROM atlas_panda.jobsarchived4
+JOIN sc_slimmed ON computingsite = sc_slimmed.panda_queue
+WHERE endtime > CAST(SYSTIMESTAMP AT TIME ZONE 'UTC' AS DATE) - INTERVAL '1' DAY
+AND jobstatus IN ('finished', 'failed')
+AND modificationhost not like 'aipanda%'
+AND modificationhost not like 'grid-job-%'
+GROUP BY sc_slimmed.atlas_site,
+    CASE
+        WHEN REGEXP_LIKE(jobsarchived4.modificationhost, '^[^@]+@atlprd[0-9]+-[^-]+-[^.]+\.cern\.ch$')
+        THEN REGEXP_SUBSTR(jobsarchived4.modificationhost, '@atlprd[0-9]+-[^-]+-([^.]+\.cern\.ch)', 1, 1, NULL, 1)
+        WHEN INSTR(jobsarchived4.modificationhost, '@') > 0
+        THEN REGEXP_SUBSTR(jobsarchived4.modificationhost, '@(.+)', 1, 1, NULL, 1)
+        ELSE jobsarchived4.modificationhost
+    END),
+harvester_statistics AS (
+SELECT
+    sc_slimmed.atlas_site,
+    TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS') AS timestamp,
+    'workers' AS KEY,
+    JSON_OBJECT(
+        KEY 'worker_failed' VALUE COUNT(CASE WHEN status = 'failed' THEN 1 END),
+        KEY 'worker_finished' VALUE COUNT(CASE WHEN status = 'finished' THEN 1 END),
+        KEY 'worker_cancelled' VALUE COUNT(CASE WHEN status = 'cancelled' THEN 1 END)
+    ) AS harvester,
+    CASE
+        WHEN REGEXP_LIKE(nodeid, '^[^@]+@atlprd[0-9]+-[^-]+-[^.]+\.cern\.ch$')
+        THEN REGEXP_SUBSTR(nodeid, '@atlprd[0-9]+-[^-]+-([^.]+\.cern\.ch)', 1, 1, NULL, 1)
+        WHEN INSTR(nodeid, '@') > 0
+        THEN REGEXP_SUBSTR(nodeid, '@(.+)', 1, 1, NULL, 1)
+        ELSE nodeid
+    END AS workernode
+FROM atlas_panda.harvester_workers
+JOIN sc_slimmed ON computingsite = sc_slimmed.panda_queue
+WHERE endtime > CAST(SYSTIMESTAMP AT TIME ZONE 'UTC' AS DATE) - INTERVAL '1' DAY
+AND status IN ('finished', 'failed')
+AND nodeid not like 'grid-job-%'
+GROUP BY
+    sc_slimmed.atlas_site,
+    CASE
+        WHEN REGEXP_LIKE(nodeid, '^[^@]+@atlprd[0-9]+-[^-]+-[^.]+\.cern\.ch$')
+        THEN REGEXP_SUBSTR(nodeid, '@atlprd[0-9]+-[^-]+-([^.]+\.cern\.ch)', 1, 1, NULL, 1)
+        WHEN INSTR(nodeid, '@') > 0
+        THEN REGEXP_SUBSTR(nodeid, '@(.+)', 1, 1, NULL, 1)
+        ELSE nodeid
+    END)
+SELECT atlas_site, worker_node, key, pilot FROM pilot_statistics
+UNION ALL
+SELECT atlas_site, workernode, key, harvester FROM harvester_statistics;
+
+COMMIT;
+
+DBMS_APPLICATION_INFO.SET_MODULE( module_name => null, action_name => null);
+DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
+
+end;
+
+/
+```
 ## 8 Sept 2025 (DB version 0.0.29): Alter JEDI_DATASET_CONTENTS table
 ```
 ALTER SESSION set DDL_LOCK_TIMEOUT = 30;

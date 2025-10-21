@@ -5,6 +5,37 @@ ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
 ALTER TABLE ATLAS_PANDA.JEDI_TASKS
   MODIFY (ERRORDIALOG VARCHAR2(510 BYTE));
 
+create or replace PROCEDURE                         DELETE_JEDI_EVENTS_PROC AS 
+  rows_cnt number;
+  taskid_cnt number;
+  row_sum number := 0;
+  part_cnt number := 1;
+BEGIN
+  execute immediate 'alter session set ddl_lock_timeout=30';
+
+  for p in (select PARTITION_NAME from user_tab_partitions where table_name = 'JEDI_EVENTS') loop
+  
+    execute immediate 'SELECT COUNT(*) FROM ATLAS_PANDA.JEDI_Events PARTITION ('||p.PARTITION_NAME||')' into rows_cnt;
+  
+    execute immediate 'SELECT COUNT(*) 
+                      FROM ATLAS_PANDA.JEDI_Tasks t 
+                      JOIN ATLAS_PANDA.JEDI_Events PARTITION ('||p.PARTITION_NAME||') e 
+                      ON (t.JEDITASKID = e.JEDITASKID)
+                      WHERE t.STATUS IN (''done'', ''finished'', ''aborted'', ''failed'', ''broken'') 
+                      AND t.MODIFICATIONTIME < sysdate - 30' into taskid_cnt;
+      
+    if (rows_cnt = taskid_cnt and rows_cnt <> 0) then
+      --dbms_output.put_line('ALTER TABLE ATLAS_PANDA.JEDI_Events DROP PARTITION '||p.PARTITION_NAME||' update global indexes;');
+      execute immediate 'ALTER TABLE ATLAS_PANDA.JEDI_Events DROP PARTITION '||p.PARTITION_NAME;
+      --dbms_output.put_line(part_cnt||' '||p.PARTITION_NAME||' >>> '||rows_cnt);
+      --row_sum := row_sum + taskid_cnt;
+      --part_cnt := part_cnt + 1;
+    end if;    
+    
+  end loop;
+  --dbms_output.put_line(row_sum);
+END DELETE_JEDI_EVENTS_PROC;
+
 
 BEGIN
   DBMS_SCHEDULER.DROP_JOB(job_name => 'UPDATE_WORKER_NODE_MAP_JOB');

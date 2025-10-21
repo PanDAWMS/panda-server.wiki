@@ -1,4 +1,4 @@
-## WiP: 24 Sept 2025 (DB version 0.0.30): Alter JEDI_DATASET_CONTENTS table
+## 21 Oct 2025 (DB version 0.0.30): Alter JEDI_DATASET_CONTENTS table
 ```
 ALTER SESSION set DDL_LOCK_TIMEOUT = 30;
 

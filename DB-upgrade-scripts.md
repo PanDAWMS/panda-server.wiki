@@ -36,6 +36,104 @@ BEGIN
   --dbms_output.put_line(row_sum);
 END DELETE_JEDI_EVENTS_PROC;
 
+create or replace PROCEDURE             ENSURE_JEDI_EVENTS_PARTITIONS_AUTO
+(
+  p_ahead   IN PLS_INTEGER DEFAULT 12,    -- how many future partitions to ensure
+  p_step    IN NUMBER      DEFAULT NULL,  -- step override; NULL = auto-detect
+  p_dryrun  IN BOOLEAN     DEFAULT FALSE  -- TRUE = log only
+)
+AS
+  c_prefix CONSTANT VARCHAR2(30) := 'JEDI_EVENTS_TASKSIDS_';
+
+  TYPE num_tab IS TABLE OF NUMBER;
+  l_vals      num_tab;
+  l_max_name  NUMBER := NULL;
+  l_step      NUMBER := NULL;
+  l_max_task  NUMBER := 0;
+  l_start     NUMBER := NULL;
+  l_need_high NUMBER;
+  l_part_name VARCHAR2(30);
+
+  -- Euclid GCD
+  FUNCTION gcd(a NUMBER, b NUMBER) RETURN NUMBER IS
+    x NUMBER := ABS(a); y NUMBER := ABS(b); t NUMBER;
+  BEGIN
+    IF x IS NULL THEN RETURN y; END IF;
+    IF y IS NULL THEN RETURN x; END IF;
+    WHILE y != 0 LOOP t := MOD(x,y); x := y; y := t; END LOOP;
+    RETURN CASE WHEN x IS NULL OR x = 0 THEN NULL ELSE x END;
+  END;
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER SESSION SET ddl_lock_timeout = 30';
+
+  -- 1) Grab numeric suffixes from partition names that match the scheme (top recent ones)
+  SELECT TO_NUMBER(REGEXP_SUBSTR(partition_name, '(\d+)$'))
+  BULK COLLECT INTO l_vals
+  FROM   user_tab_partitions
+  WHERE  table_name = 'JEDI_EVENTS'
+  AND    REGEXP_LIKE(partition_name, '^' || c_prefix || '\d+$')
+  ORDER  BY TO_NUMBER(REGEXP_SUBSTR(partition_name, '(\d+)$')) DESC
+  FETCH FIRST 40 ROWS ONLY;
+
+  IF l_vals.COUNT = 0 THEN
+    RAISE_APPLICATION_ERROR(-20001, 'No partitions found matching prefix '||c_prefix);
+  END IF;
+
+  l_max_name := l_vals(1);
+
+  -- 2) Determine step
+  IF p_step IS NOT NULL THEN
+    l_step := p_step;
+  ELSE
+    -- compute GCD of differences among the top suffixes
+    FOR i IN 2 .. l_vals.COUNT LOOP
+      l_step := COALESCE(gcd(l_step, l_vals(i-1) - l_vals(i)), l_step);
+    END LOOP;
+    -- sanity fallbacks if GCD not obvious
+    IF l_step IS NULL OR l_step = 0 THEN l_step := 100000; END IF;
+    -- normalize to common sizes
+    IF MOD(l_step, 100000) = 0 THEN l_step := 100000; END IF;
+  END IF;
+
+  -- 3) Also look at current MAX(JEDITASKID)
+  SELECT NVL(MAX(jeditaskid),0) INTO l_max_task FROM ATLAS_PANDA.JEDI_TASKS;
+
+  -- 4) Start from the larger of (highest existing bound + step) or (ceil(max_taskid/step)*step)
+  l_start := GREATEST(l_max_name + l_step, CEIL((l_max_task + 1)/l_step) * l_step);
+
+  DBMS_OUTPUT.PUT_LINE('Detected step='||l_step||
+                       ', highest_partition='||l_max_name||
+                       ', max_taskid='||l_max_task||
+                       ', start_high='||l_start);
+
+  -- 5) Create p_ahead future partitions
+  FOR i IN 0 .. p_ahead-1 LOOP
+    l_need_high := l_start + i*l_step;
+    l_part_name := c_prefix || TO_CHAR(l_need_high);
+
+    IF p_dryrun THEN
+      DBMS_OUTPUT.PUT_LINE('Would add partition '||l_part_name||
+                           ' VALUES LESS THAN ('||l_need_high||')');
+    ELSE
+      BEGIN
+        EXECUTE IMMEDIATE
+          'ALTER TABLE ATLAS_PANDA.JEDI_EVENTS '||
+          'ADD PARTITION '||l_part_name||' VALUES LESS THAN ('||l_need_high||')';
+        DBMS_OUTPUT.PUT_LINE('Created '||l_part_name||
+                             ' VALUES LESS THAN ('||l_need_high||')');
+      EXCEPTION
+        WHEN OTHERS THEN
+          -- Ignore benign "already exists/collides" errors
+          IF SQLCODE IN (-14048, -14074, -14075) THEN
+            DBMS_OUTPUT.PUT_LINE('Skip (exists/collides): '||l_part_name);
+          ELSE
+            RAISE;
+          END IF;
+      END;
+    END IF;
+  END LOOP;
+END;
+
 
 BEGIN
   DBMS_SCHEDULER.DROP_JOB(job_name => 'UPDATE_WORKER_NODE_MAP_JOB');

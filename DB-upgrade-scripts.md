@@ -63,25 +63,6 @@ GROUP BY
   wng.count;
 
 
-
-select * from "ATLAS_PANDA"."MV_WORKER_NODE_SUMMARY";
-select * from "ATLAS_PANDA"."MV_WORKER_NODE_GPU_SUMMARY";
-
-SELECT
-    wn.site,
-    wnq.panda_queue,
-    wn.cpu_architecture_level,
-    SUM(wn.n_logical_cpus) AS total_logical_cpus,
-    ROUND(
-        100 * SUM(wn.n_logical_cpus)
-        / SUM(SUM(wn.n_logical_cpus)) OVER (PARTITION BY wnq.panda_queue),
-        2
-    ) AS pct_within_pq
-FROM atlas_panda.worker_node wn, atlas_panda.worker_node_queue wnq
-WHERE wnq.last_seen > sysdate - interval '1' month
-AND wn.site = wnq.site AND wn.host_name = wnq.host_name
-GROUP BY wn.site, wnq.panda_queue, wn.cpu_architecture_level;
-
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=31 where component ='PanDA';
 
 ```

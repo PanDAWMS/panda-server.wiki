@@ -1,4 +1,4 @@
-## WiP: 5 Nov 2025 (DB version 0.0.31): New WN map table and materialized views
+## 6 Nov 2025 (DB version 0.0.31): New WN map table and materialized views
 ```
 CREATE TABLE "ATLAS_PANDA"."WORKER_NODE_QUEUE" (
   site        VARCHAR2(128),

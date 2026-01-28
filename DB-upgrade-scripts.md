@@ -1,3 +1,11 @@
+## WiP: 28 Jan 2026 (DB version 0.0.32): A new column in JEDI_Tasks
+```
+ALTER TABLE ATLAS_PANDA.JEDI_Tasks
+  ADD (ACTIONTIME DATE NULL);
+
+COMMENT ON COLUMN ATLAS_PANDA.JEDI_Tasks.ACTIONTIME
+  IS 'Timestamp when a periodic action is executed on the task';
+```
 ## 6 Nov 2025 (DB version 0.0.31): New WN map table and materialized views
 ```
 CREATE TABLE "ATLAS_PANDA"."WORKER_NODE_QUEUE" (

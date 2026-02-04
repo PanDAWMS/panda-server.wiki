@@ -148,6 +148,8 @@ ALTER TABLE ATLAS_PANDA.JEDI_Tasks
 
 COMMENT ON COLUMN ATLAS_PANDA.JEDI_Tasks.ACTIONTIME
   IS 'Timestamp when a periodic action is executed on the task';
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=0, patch=32 where component ='PanDA';
 ```
 ## 6 Nov 2025 (DB version 0.0.31): New WN map table and materialized views
 ```

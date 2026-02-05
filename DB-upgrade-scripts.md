@@ -141,7 +141,7 @@ UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=0 where compo
 
 
 
-## WiP: 28 Jan 2026 (DB version 0.0.32): A new column in JEDI_Tasks
+## 28 Jan 2026 (DB version 0.0.32): A new column in JEDI_Tasks
 ```
 ALTER TABLE ATLAS_PANDA.JEDI_Tasks
   ADD (ACTIONTIME DATE NULL);

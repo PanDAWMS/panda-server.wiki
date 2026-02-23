@@ -97,6 +97,8 @@ DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
 end;
 
 /
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=1 where component ='PanDA';
 ```
 
 

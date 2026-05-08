@@ -1,3 +1,52 @@
+## [WiP] 08 May 2026 (DB version 0.1.4): Add ARCHITECTURE and DRIVER_VERSION to MV_WORKER_NODE_GPU_SUMMARY
+
+```
+-- Drop and recreate MV_WORKER_NODE_GPU_SUMMARY with ARCHITECTURE and DRIVER_VERSION columns
+-- These fields are available in WORKER_NODE_GPUS but were not projected into the summary MV,
+-- preventing their use in GPU brokerage (ATLASPANDA-1684).
+
+DROP MATERIALIZED VIEW ATLAS_PANDA.MV_WORKER_NODE_GPU_SUMMARY;
+
+CREATE MATERIALIZED VIEW "ATLAS_PANDA"."MV_WORKER_NODE_GPU_SUMMARY"
+BUILD IMMEDIATE
+REFRESH COMPLETE ON DEMAND
+START WITH SYSDATE
+NEXT SYSDATE + 1/24
+AS
+SELECT
+  wng.site,
+  wnq.panda_queue,
+  wng.vendor,
+  wng.model,
+  wng.vram,
+  wng.architecture,
+  wng.framework,
+  wng.framework_version,
+  wng.driver_version,
+  wng.count AS gpus_per_host,
+  COUNT(*) AS host_count
+FROM ATLAS_PANDA.worker_node_gpus wng,
+     ATLAS_PANDA.worker_node_queue wnq
+WHERE wng.last_seen > SYSDATE - INTERVAL '1' MONTH
+  AND wng.site = wnq.site
+  AND wng.host_name = wnq.host_name
+GROUP BY
+  wng.site,
+  wnq.panda_queue,
+  wng.vendor,
+  wng.model,
+  wng.vram,
+  wng.architecture,
+  wng.framework,
+  wng.framework_version,
+  wng.driver_version,
+  wng.count;
+
+GRANT SELECT ON ATLAS_PANDA.MV_WORKER_NODE_GPU_SUMMARY TO ATLAS_PANDA_READER;
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=4 where component ='PanDA';
+```
+
 ## 20 Feb 2026 (DB version 0.1.1): Add RESOURCE_TYPE column in MV_JOBSACTIVE4_STATS
 
 ```

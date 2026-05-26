@@ -1,3 +1,80 @@
+## 26 May 2026 (DB version 0.1.5): Add async processing tables (PANDA-1754)
+
+```
+-- New tables for async request dispatch and result collection.
+-- machine_heartbeat: liveness registry updated by async_request_daemon on each cycle.
+-- async_requests:    one row per submitted request; records target service/machine and parameters.
+-- async_results:     one row per (request x machine); tracks processing status and output.
+
+CREATE TABLE ATLAS_PANDA.machine_heartbeat (
+    machine_name VARCHAR2(128) PRIMARY KEY,
+    service_name VARCHAR2(64)  NOT NULL,
+    last_seen    TIMESTAMP
+);
+COMMENT ON TABLE  ATLAS_PANDA.machine_heartbeat              IS 'Liveness registry updated by async_request_daemon on each cycle; used to snapshot expected machines at request submission time';
+COMMENT ON COLUMN ATLAS_PANDA.machine_heartbeat.machine_name IS 'Hostname of the machine (e.g. aipanda090)';
+COMMENT ON COLUMN ATLAS_PANDA.machine_heartbeat.service_name IS 'Logical service this machine belongs to (e.g. server, jedi)';
+COMMENT ON COLUMN ATLAS_PANDA.machine_heartbeat.last_seen    IS 'Timestamp of the last daemon heartbeat';
+
+CREATE TABLE ATLAS_PANDA.async_requests (
+    request_id        VARCHAR2(64)  PRIMARY KEY,
+    request_type      VARCHAR2(64)  NOT NULL,
+    service_name      VARCHAR2(64),
+    machine_name      VARCHAR2(128),
+    parameters        CLOB,
+    expected_machines CLOB,
+    created_at        TIMESTAMP
+);
+CREATE INDEX async_req_target_idx ON ATLAS_PANDA.async_requests (service_name, machine_name);
+COMMENT ON TABLE  ATLAS_PANDA.async_requests                    IS 'One row per submitted async request; records what to do and which machines are expected to process it';
+COMMENT ON COLUMN ATLAS_PANDA.async_requests.request_id         IS 'UUID identifying this request; returned to the caller at submission time for polling';
+COMMENT ON COLUMN ATLAS_PANDA.async_requests.request_type       IS 'Type of work to perform (e.g. grep); drives handler dispatch in async_request_daemon';
+COMMENT ON COLUMN ATLAS_PANDA.async_requests.service_name       IS 'If set, every alive machine in this service processes the request; mutually exclusive with machine_name';
+COMMENT ON COLUMN ATLAS_PANDA.async_requests.machine_name       IS 'If set, only this specific machine processes the request; mutually exclusive with service_name';
+COMMENT ON COLUMN ATLAS_PANDA.async_requests.parameters         IS 'JSON object with request-type-specific inputs, e.g. {"pattern":"ERROR","log_filename":"panda.log"}';
+COMMENT ON COLUMN ATLAS_PANDA.async_requests.expected_machines  IS 'JSON array of hostnames snapshotted from machine_heartbeat at submission time; used by get_result to determine overall completion';
+COMMENT ON COLUMN ATLAS_PANDA.async_requests.created_at         IS 'Submission timestamp; used as the basis for TTL-based cleanup';
+
+CREATE TABLE ATLAS_PANDA.async_results (
+    request_id   VARCHAR2(64)   NOT NULL,
+    machine_name VARCHAR2(128)  NOT NULL,
+    status       VARCHAR2(16)   DEFAULT 'running',
+    result       CLOB,
+    stderr       CLOB,
+    return_code  NUMBER(4),
+    truncated    NUMBER(1)      DEFAULT 0,
+    error_msg    VARCHAR2(2048),
+    attempts     NUMBER(3)      DEFAULT 0,
+    started_at   TIMESTAMP,
+    finished_at  TIMESTAMP,
+    PRIMARY KEY (request_id, machine_name),
+    FOREIGN KEY (request_id) REFERENCES ATLAS_PANDA.async_requests(request_id)
+);
+CREATE INDEX async_results_req_idx ON ATLAS_PANDA.async_results (request_id);
+COMMENT ON TABLE  ATLAS_PANDA.async_results              IS 'One row per (request x machine); inserted when a machine first claims a request; persists across retries';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.request_id   IS 'FK to async_requests.request_id';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.machine_name IS 'Hostname of the machine processing this result';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.status       IS 'Processing status: pending (awaiting retry), running (in progress), done (success), failed (error/timeout/max-retries)';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.result       IS 'Output of the async operation (e.g. grep stdout); NULL until status = done';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.stderr       IS 'Stderr of the async operation';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.return_code  IS 'Return code of the async operation';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.truncated    IS '1 if result was cut off at 1 MB due to size; 0 otherwise';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.error_msg    IS 'Error description when status = failed (e.g. timeout, max retries exceeded)';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.attempts     IS 'Number of processing attempts made by this machine; incremented on each claim; capped at max_retries (default 3)';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.started_at   IS 'Timestamp when this machine most recently began processing';
+COMMENT ON COLUMN ATLAS_PANDA.async_results.finished_at  IS 'Timestamp when this machine completed processing; NULL while status = running or pending';
+
+GRANT SELECT ON ATLAS_PANDA.MACHINE_HEARTBEAT TO ATLAS_PANDA_READER;
+GRANT SELECT ON ATLAS_PANDA.ASYNC_REQUESTS    TO ATLAS_PANDA_READER;
+GRANT SELECT ON ATLAS_PANDA.ASYNC_RESULTS     TO ATLAS_PANDA_READER;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ATLAS_PANDA.MACHINE_HEARTBEAT TO ATLAS_PANDA_WRITER;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ATLAS_PANDA.ASYNC_REQUESTS    TO ATLAS_PANDA_WRITER;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ATLAS_PANDA.ASYNC_RESULTS     TO ATLAS_PANDA_WRITER;
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=5 where component ='PanDA';
+```
+
 ## 08 May 2026 (DB version 0.1.4): Add ARCHITECTURE and DRIVER_VERSION to MV_WORKER_NODE_GPU_SUMMARY
 
 ```

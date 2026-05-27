@@ -75,6 +75,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ATLAS_PANDA.ASYNC_RESULTS     TO ATLAS_P
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=5 where component ='PanDA';
 ```
 
+### Also in 0.1.5: Add CONSTITUENT_ID to JEDI_DATASET_CONTENTS (PANDA-1755)
+
+```
+ALTER TABLE ATLAS_PANDA.JEDI_Dataset_Contents ADD constituent_id NUMBER(11);
+COMMENT ON COLUMN ATLAS_PANDA.JEDI_Dataset_Contents.constituent_id IS 'Constituent dataset ID to which the file belongs within the dataset container';
+```
+
 ## 08 May 2026 (DB version 0.1.4): Add ARCHITECTURE and DRIVER_VERSION to MV_WORKER_NODE_GPU_SUMMARY
 
 ```

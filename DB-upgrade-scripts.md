@@ -1,3 +1,13 @@
+## 04 Jun 2026 (DB version 0.1.6): Add index on jedi_tasks (reqid, username) for reqID->taskIDs lookup (ATLASPANDA-1766)
+
+```
+-- jedi_tasks is partitioned by jeditaskid, so queries filtering on reqid/username
+-- do a full table scan across all partitions. A composite index on (reqid, username)
+-- resolves both equality predicates directly, dropping plan cost from ~828K to an index range lookup.
+
+CREATE INDEX ATLAS_PANDA.JEDI_TASKS_REQID_IDX ON ATLAS_PANDA.JEDI_TASKS (REQID, USERNAME);
+```
+
 ## 26 May 2026 (DB version 0.1.5): Add async processing tables (PANDA-1754)
 
 ```

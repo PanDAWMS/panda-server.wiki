@@ -1,4 +1,4 @@
-## 04 Jun 2026 (DB version 0.1.6): Add index on jedi_tasks (reqid, username) for reqID->taskIDs lookup (ATLASPANDA-1766)
+## 20 Jul 2026 (DB version 0.1.6): Add index on jedi_tasks (reqid, username) for reqID->taskIDs lookup (ATLASPANDA-1766)
 
 ```
 -- jedi_tasks is partitioned by jeditaskid, so queries filtering on reqid/username
@@ -6,6 +6,20 @@
 -- resolves both equality predicates directly, dropping plan cost from ~828K to an index range lookup.
 
 CREATE INDEX ATLAS_PANDA.JEDI_TASKS_REQID_IDX ON ATLAS_PANDA.JEDI_TASKS (REQID, USERNAME);
+```
+
+### Also in 0.1.6: New space columns on ATLAS_PANDA.ddm_endpoint (ATLASPANDA-1806, ATLASPANDA-1805)
+
+```
+ALTER TABLE "ATLAS_PANDA"."DDM_ENDPOINT"
+ADD "SPACE_MIN_FREE" NUMBER(11,0);
+ALTER TABLE "ATLAS_PANDA"."DDM_ENDPOINT"
+ADD "SPACE_UNAVAILABLE" NUMBER(11,0);
+
+COMMENT ON COLUMN "ATLAS_PANDA"."DDM_ENDPOINT"."SPACE_MIN_FREE"
+IS 'Min_free target space of a DDM endpoint as reported by Rucio. Below this value Rucio deletes secondary data. Value in GB';
+COMMENT ON COLUMN "ATLAS_PANDA"."DDM_ENDPOINT"."SPACE_UNAVAILABLE"
+IS 'Unavailable space of a DDM endpoint as reported by Rucio. This is the amount of data yet to be transferred. Value in GB';
 ```
 
 ## 26 May 2026 (DB version 0.1.5): Add async processing tables (PANDA-1754)

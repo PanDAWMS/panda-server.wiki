@@ -2,7 +2,7 @@
 
 ```
 --------------------------------------------------------
---  DDL for Table WORKER_NODE_METRICS
+--  DDL for Table WORKER_NODE_METRICS_BY_QUEUE
 --------------------------------------------------------
 CREATE TABLE "ATLAS_PANDA"."WORKER_NODE_METRICS_BY_QUEUE"(
     "SITE" varchar2(128),

@@ -139,6 +139,9 @@ DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
 
 end;
 
+--------------------------------------------------------
+--  DDL for Job UPDATE_WORKER_NODE_METRICS_QUEUE_JOB
+--------------------------------------------------------
 
 BEGIN
     dbms_scheduler.create_job(

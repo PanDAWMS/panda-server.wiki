@@ -1,4 +1,4 @@
-## 02 Sept 2026: Add table for WN metrics by queue and job to update it
+## 02 Sept 2026 (DB version 0.1.7): Add table for WN metrics by queue and job to update it
 
 ```
 --------------------------------------------------------
@@ -155,6 +155,8 @@ BEGIN
         comments => 'Runs every day at 8:10 AM to refresh WORKER_NODE_METRICS data.'
         );
 END;
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=7 where component ='PanDA';
 ```
 
 ## 20 Jul 2026 (DB version 0.1.6): Add index on jedi_tasks (reqid, username) for reqID->taskIDs lookup (ATLASPANDA-1766)

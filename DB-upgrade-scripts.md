@@ -181,6 +181,8 @@ COMMENT ON COLUMN "ATLAS_PANDA"."DDM_ENDPOINT"."SPACE_MIN_FREE"
 IS 'Min_free target space of a DDM endpoint as reported by Rucio. Below this value Rucio deletes secondary data. Value in GB';
 COMMENT ON COLUMN "ATLAS_PANDA"."DDM_ENDPOINT"."SPACE_UNAVAILABLE"
 IS 'Unavailable space of a DDM endpoint as reported by Rucio. This is the amount of data yet to be transferred. Value in GB';
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=6 where component ='PanDA';
 ```
 
 ## 26 May 2026 (DB version 0.1.5): Add async processing tables (PANDA-1754)

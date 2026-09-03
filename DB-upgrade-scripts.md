@@ -139,6 +139,8 @@ DBMS_APPLICATION_INFO.SET_CLIENT_INFO ( client_info => null);
 
 end;
 
+/
+
 --------------------------------------------------------
 --  DDL for Job UPDATE_WORKER_NODE_METRICS_QUEUE_JOB
 --------------------------------------------------------
@@ -155,6 +157,7 @@ BEGIN
         comments => 'Runs every day at 8:10 AM to refresh WORKER_NODE_METRICS data.'
         );
 END;
+/
 
 UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=7 where component ='PanDA';
 ```

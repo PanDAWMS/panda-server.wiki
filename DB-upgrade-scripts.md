@@ -1,4 +1,4 @@
-## 29 Sept 2026: Add table for pilot attributes and job to clean old partitions
+## 29 Sept 2026 (DB version 0.1.8): Add table for pilot attributes and job to clean old partitions
 
 ```
 --------------------------------------------------------
@@ -109,6 +109,8 @@ BEGIN
     );
 END;
 /
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=8 where component ='PanDA';
 ```
 
 

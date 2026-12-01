@@ -1,3 +1,11 @@
+## 01 Dec 2026 (DB version 0.1.11): Add column to relax locality check per dataset (ATLASPANDA-1936)
+```
+ALTER TABLE "ATLAS_PANDA"."JEDI_DATASETS" ADD ("LASTFROZENTIME" DATE);
+
+COMMENT ON COLUMN "ATLAS_PANDA"."JEDI_DATASETS"."LASTFROZENTIME" IS 'Set every time the record is frozen. FROZENTIME keeps when it was frozen first. Both are unset once the record is no longer frozen';
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=11 where component ='PanDA';
+```
 ## 17 Nov 2026 (DB version 0.1.9): Add table to record task command history (ATLASPANDA-1919)
 
 ```

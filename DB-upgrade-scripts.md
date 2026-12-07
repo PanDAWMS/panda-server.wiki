@@ -1,3 +1,9 @@
+## 07 Dec 2026 (DB version 0.1.11): Widen USERS.DN, too short for some real DNs
+```
+ALTER TABLE "ATLAS_PANDAMETA"."USERS" MODIFY ("DN" VARCHAR2(255 BYTE));
+
+UPDATE "ATLAS_PANDA"."PANDADB_VERSION" SET major=0, minor=1, patch=11 where component ='PanDA';
+```
 ## 01 Dec 2026 (DB version 0.1.10): Add column to relax locality check per dataset (ATLASPANDA-1936)
 ```
 ALTER TABLE "ATLAS_PANDA"."JEDI_DATASETS" ADD ("LASTFROZENTIME" DATE);
